@@ -1,0 +1,18 @@
+{
+  "top": "CLKDIV_TOP",
+  "power": ["VDD", "AVDD"], "ground": ["VSS", "AVSS"],
+  "outputs": ["CLK_OUT", "LOCK*"],
+  "pins": {
+    "VBIAS*":    {"type": "analog", "value": 1},
+    "VREF":      {"type": "analog", "value": 1},
+    "DIV[3:0]":  {"type": "static", "values": [1, 2, 4, 8]},
+    "TRIM<7:0>": {"type": "static", "value": "8'h80"},
+    "TEST_EN":   {"type": "static", "value": 0},
+    "BYPASS":    {"type": "static", "value": 0},
+    "CLK_IN":    {"type": "clock",  "edge": "rising"},
+    "RSTB":      {"type": "async",  "active": 0},
+    "EN":        {"type": "data"}
+  },
+  "pmos_regex": "pch|pmos|pfet|^p", "nmos_regex": "nch|nmos|nfet|^n",
+  "max_cone_inputs": 16, "max_seq_inputs": 10, "max_seq_configs": 50000
+}

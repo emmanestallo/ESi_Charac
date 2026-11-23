@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="400" viewBox="0 0 860 400" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222831"/></marker></defs>
+<rect x="0" y="0" width="860" height="400" fill="white"/>
+<text x="30.0" y="28.0" font-size="14" text-anchor="start" fill="#222831" font-weight="bold">(a) Y in EX1: output</text>
+<polyline points="100.0,125.0 110.0,125.0" fill="none" stroke="#15803d" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="114.0" cy="125.0" r="4" fill="white" stroke="#15803d" stroke-width="1.6"/>
+<polyline points="118.0,111.0 118.0,139.0" fill="none" stroke="#15803d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="124.0,109.0 124.0,141.0" fill="none" stroke="#15803d" stroke-width="3.4000000000000004" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="124.0,113.0 130.0,113.0 130.0,95.0" fill="none" stroke="#15803d" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="124.0,137.0 130.0,137.0 130.0,155.0" fill="none" stroke="#15803d" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="96.0" y="129.5" font-size="13" text-anchor="end" fill="#222831" font-weight="bold">n1</text>
+<polyline points="180.0,125.0 190.0,125.0" fill="none" stroke="#15803d" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="194.0" cy="125.0" r="4" fill="white" stroke="#15803d" stroke-width="1.6"/>
+<polyline points="198.0,111.0 198.0,139.0" fill="none" stroke="#15803d" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="204.0,109.0 204.0,141.0" fill="none" stroke="#15803d" stroke-width="3.4000000000000004" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="204.0,113.0 210.0,113.0 210.0,95.0" fill="none" stroke="#15803d" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="204.0,137.0 210.0,137.0 210.0,155.0" fill="none" stroke="#15803d" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="176.0" y="129.5" font-size="13" text-anchor="end" fill="#222831" font-weight="bold">C</text>
+<polyline points="130.0,95.0 130.0,80.0 210.0,80.0 210.0,95.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="170.0,80.0 170.0,70.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="158.0,70.0 182.0,70.0" fill="none" stroke="#222831" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="170.0" y="64.0" font-size="11" text-anchor="middle" fill="#555" font-weight="normal">VDD</text>
+<polyline points="130.0,155.0 130.0,175.0 260.0,175.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="210.0,155.0 210.0,175.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="170.0,175.0 170.0,195.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="170.0" cy="175.0" r="3.2" fill="#222831"/>
+<circle cx="210.0" cy="175.0" r="3.2" fill="#222831"/>
+<polyline points="140.0,225.0 158.0,225.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="158.0,211.0 158.0,239.0" fill="none" stroke="#222831" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="164.0,209.0 164.0,241.0" fill="none" stroke="#222831" stroke-width="2.4000000000000004" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="164.0,213.0 170.0,213.0 170.0,195.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="164.0,237.0 170.0,237.0 170.0,255.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="136.0" y="229.5" font-size="13" text-anchor="end" fill="#222831" font-weight="bold">n1</text>
+<polyline points="140.0,285.0 158.0,285.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="158.0,271.0 158.0,299.0" fill="none" stroke="#222831" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="164.0,269.0 164.0,301.0" fill="none" stroke="#222831" stroke-width="2.4000000000000004" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="164.0,273.0 170.0,273.0 170.0,255.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="164.0,297.0 170.0,297.0 170.0,315.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="136.0" y="289.5" font-size="13" text-anchor="end" fill="#222831" font-weight="bold">C</text>
+<polyline points="170.0,315.0 170.0,325.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="158.0,325.0 182.0,325.0" fill="none" stroke="#222831" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="162.5,330.0 177.5,330.0" fill="none" stroke="#222831" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="167.0,335.0 173.0,335.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="186.0" y="334.0" font-size="11" text-anchor="start" fill="#555" font-weight="normal">VSS</text>
+<circle cx="170.0" cy="255.0" r="3.2" fill="#222831"/>
+<text x="178.0" y="259.0" font-size="11.5" text-anchor="start" fill="#555" font-weight="normal" font-style="italic">XU2/x1</text>
+<polyline points="130.0,155.0 130.0,175.0 260.0,175.0" fill="none" stroke="#15803d" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="210.0,155.0 210.0,175.0" fill="none" stroke="#15803d" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="130.0,95.0 130.0,80.0 210.0,80.0 210.0,95.0" fill="none" stroke="#15803d" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="170.0,80.0 170.0,70.0" fill="none" stroke="#15803d" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="268.0" y="172.0" font-size="13" text-anchor="start" fill="#222831" font-weight="bold">Y (pin)</text>
+<text x="30.0" y="362.0" font-size="12" text-anchor="start" fill="#15803d" font-weight="bold">DFS from Y reaches VDD through the PMOS channels</text>
+<text x="30.0" y="380.0" font-size="11.5" text-anchor="start" fill="#555" font-weight="normal">(stack nodes like XU2/x1 could be passed through)</text>
+<text x="440.0" y="28.0" font-size="14" text-anchor="start" fill="#222831" font-weight="bold">(b) D in EX2: input</text>
+<text x="462.0" y="179.0" font-size="13" text-anchor="end" fill="#222831" font-weight="bold">D (pin)</text>
+<polyline points="466.0,175.0 500.0,175.0" fill="none" stroke="#15803d" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="560.0,115.0 560.0,125.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="560.0" cy="129.0" r="4" fill="white" stroke="#222831" stroke-width="1.6"/>
+<polyline points="574.0,133.0 546.0,133.0" fill="none" stroke="#222831" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="576.0,139.0 544.0,139.0" fill="none" stroke="#222831" stroke-width="2.4000000000000004" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="572.0,139.0 572.0,145.0 590.0,145.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="548.0,139.0 548.0,145.0 530.0,145.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="560.0" y="109.0" font-size="13" text-anchor="middle" fill="#222831" font-weight="bold">enb</text>
+<polyline points="560.0,235.0 560.0,217.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="546.0,217.0 574.0,217.0" fill="none" stroke="#222831" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="544.0,211.0 576.0,211.0" fill="none" stroke="#222831" stroke-width="2.4000000000000004" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="548.0,211.0 548.0,205.0 530.0,205.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="572.0,211.0 572.0,205.0 590.0,205.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="560.0" y="251.0" font-size="13" text-anchor="middle" fill="#222831" font-weight="bold">EN</text>
+<polyline points="500.0,145.0 530.0,145.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="590.0,145.0 620.0,145.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="500.0,205.0 530.0,205.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="590.0,205.0 620.0,205.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="500.0,145.0 500.0,205.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="620.0,145.0 620.0,205.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="500.0" cy="175.0" r="3.2" fill="#222831"/>
+<circle cx="620.0" cy="175.0" r="3.2" fill="#222831"/>
+<polyline points="620.0,175.0 690.0,175.0" fill="none" stroke="#15803d" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="690.0" cy="175.0" r="6" fill="#c0392b"/>
+<text x="690.0" y="160.0" font-size="13" text-anchor="middle" fill="#222831" font-weight="bold">m</text>
+<polyline points="690.0,175.0 690.0,260.0 740.0,260.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="740.0,260.0 758.0,260.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="758.0,246.0 758.0,274.0" fill="none" stroke="#222831" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="764.0,244.0 764.0,276.0" fill="none" stroke="#222831" stroke-width="2.4000000000000004" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="764.0,248.0 770.0,248.0 770.0,230.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="764.0,272.0 770.0,272.0 770.0,290.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="735.0" y="248.0" font-size="11" text-anchor="end" fill="#555" font-weight="normal" font-style="italic">gate</text>
+<polyline points="770.0,230.0 770.0,215.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="770.0,290.0 770.0,305.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="782.0" y="222.0" font-size="11.5" text-anchor="start" fill="#555" font-weight="normal">qn</text>
+<text x="440.0" y="345.0" font-size="12" text-anchor="start" fill="#c0392b" font-weight="bold">DFS stops at m: m drives a gate (a logic node),</text>
+<text x="440.0" y="363.0" font-size="12" text-anchor="start" fill="#c0392b" font-weight="bold">no supply reached → D is an input</text>
+<text x="440.0" y="385.0" font-size="11.5" text-anchor="start" fill="#555" font-weight="normal">A pin that only touches gates (A, B, C in EX1) has no channel edges: input.</text>
+</svg>

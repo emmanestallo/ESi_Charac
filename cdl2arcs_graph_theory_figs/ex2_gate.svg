@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="370" viewBox="0 0 620 370" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222831"/></marker></defs>
+<rect x="0" y="0" width="620" height="370" fill="white"/>
+<text x="20.0" y="30.0" font-size="15" text-anchor="start" fill="#222831" font-weight="bold">EX2 at gate level: transmission-gate D latch with active-low clear</text>
+<text x="30.0" y="134.0" font-size="13" text-anchor="end" fill="#222831" font-weight="bold">D</text>
+<polyline points="34.0,130.0 110.0,130.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="110.0,118.0 110.0,142.0 130.0,130.0" fill="white" stroke="#222831" stroke-width="1.6" fill-opacity="1" stroke-linejoin="round"/>
+<polygon points="150.0,118.0 150.0,142.0 130.0,130.0" fill="white" stroke="#222831" stroke-width="1.6" fill-opacity="1" stroke-linejoin="round"/>
+<circle cx="130.0" cy="113.0" r="4" fill="white" stroke="#222831" stroke-width="1.6"/>
+<polyline points="130.0,109.0 130.0,100.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="130.0,136.0 130.0,160.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="130.0" y="96.0" font-size="12" text-anchor="middle" fill="#222831" font-weight="bold">enb</text>
+<text x="130.0" y="174.0" font-size="12" text-anchor="middle" fill="#222831" font-weight="bold">EN</text>
+<text x="130.0" y="190.0" font-size="11" text-anchor="middle" fill="#222831" font-weight="normal" font-style="italic">TG1: on when EN = 1</text>
+<polyline points="150.0,130.0 300.0,130.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="210.0" cy="130.0" r="3.2" fill="#222831"/>
+<text x="230.0" y="122.0" font-size="13" text-anchor="middle" fill="#222831" font-weight="bold">m</text>
+<path d="M300,120 L320,120 A20,20 0 0 1 320,160 L300,160 Z" fill="white" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="344.0" cy="140.0" r="4" fill="white" stroke="#222831" stroke-width="1.6"/>
+<polyline points="260.0,150.0 300.0,150.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="256.0" y="154.0" font-size="13" text-anchor="end" fill="#222831" font-weight="bold">RB</text>
+<polyline points="348.0,140.0 440.0,140.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="395.0" cy="140.0" r="3.2" fill="#222831"/>
+<text x="415.0" y="132.0" font-size="13" text-anchor="middle" fill="#222831" font-weight="bold">qn</text>
+<polygon points="440.0,126.0 440.0,154.0 464.0,140.0" fill="white" stroke="#222831" stroke-width="1.6" fill-opacity="1" stroke-linejoin="round"/>
+<circle cx="468.0" cy="140.0" r="4" fill="white" stroke="#222831" stroke-width="1.6"/>
+<polyline points="472.0,140.0 520.0,140.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="526.0" y="145.0" font-size="14" text-anchor="start" fill="#222831" font-weight="bold">Q</text>
+<polyline points="395.0,140.0 395.0,260.0 342.0,260.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="342.0,246.0 342.0,274.0 318.0,260.0" fill="white" stroke="#222831" stroke-width="1.6" fill-opacity="1" stroke-linejoin="round"/>
+<circle cx="314.0" cy="260.0" r="4" fill="white" stroke="#222831" stroke-width="1.6"/>
+<polyline points="310.0,260.0 250.0,260.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="282.0" y="252.0" font-size="13" text-anchor="middle" fill="#222831" font-weight="bold">fb</text>
+<polygon points="210.0,248.0 210.0,272.0 230.0,260.0" fill="white" stroke="#222831" stroke-width="1.6" fill-opacity="1" stroke-linejoin="round"/>
+<polygon points="250.0,248.0 250.0,272.0 230.0,260.0" fill="white" stroke="#222831" stroke-width="1.6" fill-opacity="1" stroke-linejoin="round"/>
+<circle cx="230.0" cy="243.0" r="4" fill="white" stroke="#222831" stroke-width="1.6"/>
+<polyline points="230.0,239.0 230.0,230.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="230.0,266.0 230.0,290.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="230.0" y="226.0" font-size="12" text-anchor="middle" fill="#222831" font-weight="bold">EN</text>
+<text x="230.0" y="304.0" font-size="12" text-anchor="middle" fill="#222831" font-weight="bold">enb</text>
+<text x="230.0" y="320.0" font-size="11" text-anchor="middle" fill="#222831" font-weight="normal" font-style="italic">TG2: on when EN = 0</text>
+<polyline points="210.0,130.0 210.0,260.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="40.0" y="334.0" font-size="13" text-anchor="end" fill="#222831" font-weight="bold">EN</text>
+<polyline points="44.0,330.0 70.0,330.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="70.0,316.0 70.0,344.0 94.0,330.0" fill="white" stroke="#222831" stroke-width="1.6" fill-opacity="1" stroke-linejoin="round"/>
+<circle cx="98.0" cy="330.0" r="4" fill="white" stroke="#222831" stroke-width="1.6"/>
+<polyline points="102.0,330.0 140.0,330.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="146.0" y="335.0" font-size="13" text-anchor="start" fill="#222831" font-weight="bold">enb</text>
+</svg>

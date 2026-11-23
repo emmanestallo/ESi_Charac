@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="400" viewBox="0 0 820 400" font-family="Helvetica, Arial, sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222831"/></marker></defs>
+<rect x="0" y="0" width="820" height="400" fill="white"/>
+<polyline points="130.0,135.0 140.0,135.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="144.0" cy="135.0" r="4" fill="white" stroke="#222831" stroke-width="1.6"/>
+<polyline points="148.0,121.0 148.0,149.0" fill="none" stroke="#222831" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="154.0,119.0 154.0,151.0" fill="none" stroke="#222831" stroke-width="2.4000000000000004" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="154.0,123.0 160.0,123.0 160.0,105.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="154.0,147.0 160.0,147.0 160.0,165.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="126.0" y="139.5" font-size="13" text-anchor="end" fill="#222831" font-weight="bold">A</text>
+<polyline points="210.0,135.0 220.0,135.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="224.0" cy="135.0" r="4" fill="white" stroke="#222831" stroke-width="1.6"/>
+<polyline points="228.0,121.0 228.0,149.0" fill="none" stroke="#222831" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="234.0,119.0 234.0,151.0" fill="none" stroke="#222831" stroke-width="2.4000000000000004" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="234.0,123.0 240.0,123.0 240.0,105.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="234.0,147.0 240.0,147.0 240.0,165.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="206.0" y="139.5" font-size="13" text-anchor="end" fill="#222831" font-weight="bold">B</text>
+<polyline points="160.0,105.0 160.0,90.0 240.0,90.0 240.0,105.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="200.0,90.0 200.0,80.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="188.0,80.0 212.0,80.0" fill="none" stroke="#222831" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="200.0" y="74.0" font-size="11" text-anchor="middle" fill="#555" font-weight="normal">VDD</text>
+<polyline points="160.0,165.0 160.0,185.0 300.0,185.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="240.0,165.0 240.0,185.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="200.0,185.0 200.0,205.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="200.0" cy="185.0" r="3.2" fill="#222831"/>
+<circle cx="240.0" cy="185.0" r="3.2" fill="#222831"/>
+<polyline points="170.0,235.0 188.0,235.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="188.0,221.0 188.0,249.0" fill="none" stroke="#222831" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="194.0,219.0 194.0,251.0" fill="none" stroke="#222831" stroke-width="2.4000000000000004" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="194.0,223.0 200.0,223.0 200.0,205.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="194.0,247.0 200.0,247.0 200.0,265.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="166.0" y="239.5" font-size="13" text-anchor="end" fill="#222831" font-weight="bold">A</text>
+<polyline points="170.0,295.0 188.0,295.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="188.0,281.0 188.0,309.0" fill="none" stroke="#222831" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="194.0,279.0 194.0,311.0" fill="none" stroke="#222831" stroke-width="2.4000000000000004" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="194.0,283.0 200.0,283.0 200.0,265.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="194.0,307.0 200.0,307.0 200.0,325.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="166.0" y="299.5" font-size="13" text-anchor="end" fill="#222831" font-weight="bold">B</text>
+<polyline points="200.0,325.0 200.0,335.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="188.0,335.0 212.0,335.0" fill="none" stroke="#222831" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="192.5,340.0 207.5,340.0" fill="none" stroke="#222831" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="197.0,345.0 203.0,345.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="216.0" y="344.0" font-size="11" text-anchor="start" fill="#555" font-weight="normal">VSS</text>
+<circle cx="200.0" cy="265.0" r="3.2" fill="#222831"/>
+<text x="208.0" y="269.0" font-size="11.5" text-anchor="start" fill="#555" font-weight="normal" font-style="italic">XU1/x1</text>
+<text x="306.0" y="178.0" font-size="14" text-anchor="start" fill="#222831" font-weight="bold">n1</text>
+<polyline points="520.0,135.0 530.0,135.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="534.0" cy="135.0" r="4" fill="white" stroke="#222831" stroke-width="1.6"/>
+<polyline points="538.0,121.0 538.0,149.0" fill="none" stroke="#222831" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="544.0,119.0 544.0,151.0" fill="none" stroke="#222831" stroke-width="2.4000000000000004" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="544.0,123.0 550.0,123.0 550.0,105.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="544.0,147.0 550.0,147.0 550.0,165.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="516.0" y="139.5" font-size="13" text-anchor="end" fill="#222831" font-weight="bold">n1</text>
+<polyline points="600.0,135.0 610.0,135.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="614.0" cy="135.0" r="4" fill="white" stroke="#222831" stroke-width="1.6"/>
+<polyline points="618.0,121.0 618.0,149.0" fill="none" stroke="#222831" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="624.0,119.0 624.0,151.0" fill="none" stroke="#222831" stroke-width="2.4000000000000004" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="624.0,123.0 630.0,123.0 630.0,105.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="624.0,147.0 630.0,147.0 630.0,165.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="596.0" y="139.5" font-size="13" text-anchor="end" fill="#222831" font-weight="bold">C</text>
+<polyline points="550.0,105.0 550.0,90.0 630.0,90.0 630.0,105.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="590.0,90.0 590.0,80.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="578.0,80.0 602.0,80.0" fill="none" stroke="#222831" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="590.0" y="74.0" font-size="11" text-anchor="middle" fill="#555" font-weight="normal">VDD</text>
+<polyline points="550.0,165.0 550.0,185.0 690.0,185.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="630.0,165.0 630.0,185.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="590.0,185.0 590.0,205.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="590.0" cy="185.0" r="3.2" fill="#222831"/>
+<circle cx="630.0" cy="185.0" r="3.2" fill="#222831"/>
+<polyline points="560.0,235.0 578.0,235.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="578.0,221.0 578.0,249.0" fill="none" stroke="#222831" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="584.0,219.0 584.0,251.0" fill="none" stroke="#222831" stroke-width="2.4000000000000004" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="584.0,223.0 590.0,223.0 590.0,205.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="584.0,247.0 590.0,247.0 590.0,265.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="556.0" y="239.5" font-size="13" text-anchor="end" fill="#222831" font-weight="bold">n1</text>
+<polyline points="560.0,295.0 578.0,295.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="578.0,281.0 578.0,309.0" fill="none" stroke="#222831" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="584.0,279.0 584.0,311.0" fill="none" stroke="#222831" stroke-width="2.4000000000000004" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="584.0,283.0 590.0,283.0 590.0,265.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="584.0,307.0 590.0,307.0 590.0,325.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="556.0" y="299.5" font-size="13" text-anchor="end" fill="#222831" font-weight="bold">C</text>
+<polyline points="590.0,325.0 590.0,335.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="578.0,335.0 602.0,335.0" fill="none" stroke="#222831" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="582.5,340.0 597.5,340.0" fill="none" stroke="#222831" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="587.0,345.0 593.0,345.0" fill="none" stroke="#222831" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="606.0" y="344.0" font-size="11" text-anchor="start" fill="#555" font-weight="normal">VSS</text>
+<circle cx="590.0" cy="265.0" r="3.2" fill="#222831"/>
+<text x="598.0" y="269.0" font-size="11.5" text-anchor="start" fill="#555" font-weight="normal" font-style="italic">XU2/x1</text>
+<text x="696.0" y="178.0" font-size="14" text-anchor="start" fill="#222831" font-weight="bold">Y</text>
+<text x="110.0" y="82.0" font-size="13" text-anchor="start" fill="#555" font-weight="normal" font-style="italic">XU1: NAND2</text>
+<text x="500.0" y="82.0" font-size="13" text-anchor="start" fill="#555" font-weight="normal" font-style="italic">XU2: NAND2</text>
+<text x="30.0" y="30.0" font-size="15" text-anchor="start" fill="#222831" font-weight="bold">EX1 after flattening: Y = (A &amp; B) | !C</text>
+<text x="30.0" y="392.0" font-size="12" text-anchor="start" fill="#555" font-weight="normal">Gate inputs are shown as net labels: n1 on the right is the same net as the n1 output on the left.</text>
+</svg>
