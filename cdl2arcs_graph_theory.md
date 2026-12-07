@@ -996,8 +996,9 @@ the element holds more than one bit (counter, divider) → `multistate`, timing 
 
 ### Candidates and scoring
 
-Candidates are the storage nets that drive a gate (or the output itself), each in both
-polarities. Among those that pass, the lowest score wins:
+Candidates are the storage nets (nets of feedback groups) that drive a gate, plus the
+output net when it lies inside a feedback group, each in both polarities. Among those
+that pass, the lowest score wins:
 
 ```
 score = ( g is not exactly "IQ",
@@ -1005,6 +1006,19 @@ score = ( g is not exactly "IQ",
           length of g,
           number of IQ occurrences in next_state )
 ```
+
+**Derived candidates (redundant storage, multicore copy).** When no storage net passes
+as a flop or a latch, the search runs a second time over *derived* nets. A non-feedback
+stage is **pure** when its channel sources are supplies or held constants and each gate
+input is a storage net, a net of an earlier pure stage, or a held constant; walking the
+condensation DAG in topological order finds them in one pass. A pure net is a logic
+function of the storage nets alone. The derived candidates are the pure nets that drive a
+gate or are the output, nearest to the storage first. This covers redundant copies behind
+a voter: power-up states where the copies disagree fail check (3) for every single copy,
+but the voted net passes. The three checks stay the same, so a derived net is accepted
+only if the configuration graph collapses onto it exactly as onto a storage net. A cell
+that a storage net already fits never reaches the second pass. When a derived net wins,
+the report adds the note `IQ is a logic function of several storage nets`.
 
 ### EX2: `m` versus `qn`
 

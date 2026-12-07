@@ -1,6 +1,8 @@
 # cdl2arcs — multicore build
 
-Same tool as the scripts one folder up, but a run uses several CPU cores.
+Same tool as the scripts one folder up, with two additions described below
+(a newer `.inst` writer and recognition of redundant storage), but a run
+uses several CPU cores.
 The folder is self-contained: `cdl2arcs_gui.py` here imports the
 `cdl2arcs.py` next to it. Results (`.arcs.json`, `.inst`, `.skeleton.lib`,
 net traces) are identical to a one-core run (`-j 1`).
@@ -8,7 +10,14 @@ net traces) are identical to a one-core run (`-j 1`).
 The `.inst` writer in this copy is newer than the one in the scripts one
 folder up: it also writes `add_flop` / `add_latch` lines, uses plain state
 variable names such as `IQ_Q_0`, and writes square-bracket pin names in
-braces. The other output files are the same.
+braces.
+
+The analysis in this copy also recognises redundant storage: a flop or
+latch whose bit is held in several copies behind voting logic (for example
+three or five flops into a majority gate) is reported as one flop / latch
+with the voted net as `IQ`, where the scripts one folder up report
+`multistate`. Apart from this and the `.inst` writer, the output files are
+the same.
 
 ```bash
 python multicore/cdl2arcs.py cell.cdl -c cfg.json -o out -j 8

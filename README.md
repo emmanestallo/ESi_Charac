@@ -215,6 +215,7 @@ OUTPUT Q   [SEQUENTIAL: flop]
 | `three_state` line | Output floats (Z) under this condition. Adds `three_state_enable/disable` arcs. |
 | `SEQUENTIAL: flop` | Edge-triggered: `next_state`, `clocked_on`, optional `clear` / `preset`. Output logic after the flop is included in `function` (for example `Q = EN & IQ`). |
 | `SEQUENTIAL: latch` | Level-sensitive: `enable`, `data_in`. Also used for clock-gate cells (`GCK = CK & IQ`, `enable = !CK`) and for set/reset latches (only `clear` / `preset`, no enable). |
+| `flop` / `latch` with the `IQ is a logic function of several storage nets` note | A flop or latch whose bit is stored in several redundant copies behind voting logic (for example three or five flops sharing D and CK into a majority gate) is reported as one `flop` / `latch`. The state bit `IQ` is then the voted net. Recognised by the multicore copy, which the launchers run. |
 | `SEQUENTIAL: multistate` | Holds more state than one flop/latch bit (counters, dividers with hidden state). Timing arcs and constraints only, **no function**. Check the behaviour in simulation. |
 | `SEQUENTIAL: unknown` | Holds state but no input was found that loads it. Usually a missing tie or tag. Check the `X example` line. |
 | `dynamic storage` note | State held as charge with no feedback loop (C2MOS and similar). Correct logically, but depends on leakage and a minimum clock frequency. |
@@ -235,6 +236,7 @@ OUTPUT Q   [SEQUENTIAL: flop]
 | `> max_cone_inputs` / `> max_seq_inputs` | Too many inputs in this output's cone to simulate. Tag configuration buses and test pins as `static` with a value. |
 | `exploration capped at N configurations` | Raise `max_seq_configs`, or tie more pins. |
 | `... sensitized when IQ ...` | The arc only exists for one value of the internal state. Liberty `when` can only name pins, so this condition is reported as a note. |
+| `IQ is a logic function of several storage nets (...)` | No single storage net holds the bit (redundant copies behind a voter), so `IQ` is a net of the logic that combines them. The model describes the voted bit and is exact in every explored state. Setup and hold are set by the copies that decide the vote, so check them in simulation. |
 | `X also gates OUT directly` | Async pin X both presets/clears the state and gates the output after it, so it appears in `function` (e.g. `pwron & IQ`) and its arc is combinational. The `async` line shows the value it forces on the output; the `ff`/`latch` group shows what it forces on the stored bit. These can differ, which is expected here. |
 
 ---

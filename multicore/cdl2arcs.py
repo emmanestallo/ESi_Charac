@@ -801,6 +801,24 @@ def analyze_sequential(out, var, pins, held_env, groups, cone_nets, storage_nets
     gate_nets = {g for cl, _ in groups for c in cl for (_, g, _, _) in c.trans}
     state_nets = [n for n in storage_nets if n in gate_nets or n == out] or list(storage_nets)
     loop_nets = [n for n in storage_nets if n in gate_nets] or list(storage_nets)
+    # Derived candidates, used only when no single storage net carries the state
+    # (redundant copies behind a voter): nets of "pure" blocks, i.e. non-feedback
+    # blocks fed only by supplies / held constants on their channels and by
+    # storage nets, constants or earlier pure nets on their gates. They are a
+    # logic function of the storage alone. Topological order (nearest to the
+    # storage first, sorted within a block) keeps the choice deterministic, so
+    # Q and QN of one cell settle on the same net.
+    const_nets = {n for n, v in held_env.items() if n not in var and v != X}
+    pure, cand_set, derived_nets = set(storage_nets), set(state_nets), []
+    for cl, fb in groups:                      # topological order
+        if fb:
+            continue
+        c = cl[0]
+        if all(s in const_nets for s in c.sources) and \
+                all(g in pure or g in const_nets for g in c.gate_in):
+            pure |= c.internal
+            derived_nets += sorted(n for n in c.internal
+                                   if (n in gate_nets or n == out) and n not in cand_set)
 
     def mk_env(u):
         e = dict(held_env)
@@ -1064,7 +1082,8 @@ def analyze_sequential(out, var, pins, held_env, groups, cone_nets, storage_nets
     #       latch: while the enable is at its level),
     #   (2) its new value is a function of (data pins[, IQ]),
     #   (3) the output is a function of (data pins, IQ).
-    # The candidate with the simplest output function wins.
+    # The candidate with the simplest output function wins. If no storage net
+    # passes as a flop or latch, the derived nets (see above) get the same tests.
     names_d = data_pins
     nd = len(names_d)
     dbits = lambda u: sum(((u >> vbit[p]) & 1) << t for t, p in enumerate(names_d))
@@ -1074,11 +1093,11 @@ def analyze_sequential(out, var, pins, held_env, groups, cone_nets, storage_nets
     ng = len(names_g)
     gbits = lambda u: sum(((u >> vbit[p]) & 1) << t for t, p in enumerate(names_g))
 
-    def find_state(kind, ci, lvl):
+    def find_state(kind, ci, lvl, cands):
         """kind: 'flop' (edge ci->lvl), 'latch' (transparent at ci==lvl) or
-        'sr' (no clock: only async pins move the state)."""
+        'sr' (no clock: only async pins move the state). cands: nets to try."""
         best = None
-        for n in state_nets:
+        for n in cands:
             for pol in (0, 1):
                 nv = lambda e: X if e.get(n, X) == X else e[n] ^ pol
                 bad = False
@@ -1153,29 +1172,40 @@ def analyze_sequential(out, var, pins, held_env, groups, cone_nets, storage_nets
                     best = (score, n, pol, t_cubes, tn, g_cubes, gn, g_str)
         return best
 
-    st = None
-    if clk:
-        ci = vbit[clk]
-        act = clocks[clk][0]
+    def fit_clocked(cands, ci, act, lat_level):
+        """flop, else latch, over the candidate nets; fills S on success.
+        Returns (find_state result or None, latch level)."""
         if lat_level is None:
-            st = find_state("flop", ci, act)
+            st = find_state("flop", ci, act, cands)
             if st:
                 S["kind"] = "flop"
                 S["ff"] = {"next_state": sop_str(st[3], st[4]),
                            "clocked_on": clk if act == 1 else "!" + clk}
-        if st is None:
-            # latch: level seen moving Q, else try the transparent level first
-            for lv in ([lat_level] if lat_level is not None else [1 - act, act]):
-                st = find_state("latch", ci, lv)
-                if st:
-                    lat_level = lv
-                    S["kind"] = "latch"
-                    S["latch"] = {"enable": clk if lv == 1 else "!" + clk,
-                                  "data_in": sop_str(st[3], st[4])}
-                    clocks[clk] = [lv]                 # opening edge
-                    S["clocks"] = [{"pin": p, "edges": [EDGE[d] for d in ds]}
-                                   for p, ds in clocks.items()]
-                    break
+                return st, lat_level
+        # latch: level seen moving Q, else try the transparent level first
+        for lv in ([lat_level] if lat_level is not None else [1 - act, act]):
+            st = find_state("latch", ci, lv, cands)
+            if st:
+                S["kind"] = "latch"
+                S["latch"] = {"enable": clk if lv == 1 else "!" + clk,
+                              "data_in": sop_str(st[3], st[4])}
+                clocks[clk] = [lv]                 # opening edge
+                S["clocks"] = [{"pin": p, "edges": [EDGE[d] for d in ds]}
+                               for p, ds in clocks.items()]
+                return st, lv
+        return None, lat_level
+
+    st = None
+    if clk:
+        ci = vbit[clk]
+        act = clocks[clk][0]
+        st, lat_level = fit_clocked(state_nets, ci, act, lat_level)
+        derived = False
+        if st is None and derived_nets:
+            # no single storage net carries the state: the same three tests on
+            # nets that combine several storage nets (redundant / voted copies)
+            st, lat_level = fit_clocked(derived_nets, ci, act, lat_level)
+            derived = st is not None
         if st is None:
             lat_level = None
             S["kind"] = "multistate"
@@ -1183,9 +1213,13 @@ def analyze_sequential(out, var, pins, held_env, groups, cone_nets, storage_nets
             S["state_node"] = ("!" if st[2] else "") + st[1]
             S["function"] = st[7]
             S["_cubes"], S["_names"] = st[3], st[4]
+            if derived:
+                S["notes"].append(f"IQ is a logic function of several storage nets "
+                                  f"({S['state_node']}), e.g. redundant flops behind a voter: "
+                                  "the model describes the combined bit")
     elif asy:
         # no clock, state set only by async pins (SR latch)
-        st = find_state("sr", None, None)
+        st = find_state("sr", None, None, state_nets)
         if st:
             S["kind"] = "latch"
             S["latch"] = {}
