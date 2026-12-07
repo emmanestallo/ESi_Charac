@@ -26,6 +26,7 @@ Needs PyQt5 (pip install PyQt5). cdl2arcs.py must be in the same folder.
 import argparse
 import html
 import json
+import math
 import os
 import re
 import signal
@@ -75,6 +76,11 @@ DIR_COLOR = {"input": SYN["teal"], "output": SYN["yellow"], "inout": SYN["gold"]
              "power": SYN["gray"], "ground": SYN["gray"]}
 EDGE_COLOR = {"base": "#5F6B78", "cycle": SYN["orange"], "fanin": C["link"],
               "fanout": SYN["yellow"], "dim": "#2C2C2C", "coup": "#8B6FB5"}
+# edge class -> (pen width, dash pattern, arrowhead). The net graph draws its edges and
+# the legend its line samples from this table, so the two always look the same.
+EDGE_STYLE = {"base": (1.2, None, True), "cycle": (1.2, [5, 3], True),
+              "coup": (1.2, [1.5, 2.5], False), "fanin": (2.0, None, True),
+              "fanout": (2.0, None, True)}
 
 QSS = """
 * { color: %(fg)s; outline: 0; }
@@ -88,8 +94,8 @@ QLabel { background: transparent; }
 QLabel#head { color: %(muted)s; font-size: 11px; font-weight: bold; padding-top: 10px; }
 QLabel#muted, QLabel#path { color: %(muted)s; }
 QLabel#hint { color: %(muted)s; font-size: 11px; }
-QLabel#banner { background: #352A05; color: %(warn)s; border-bottom: 1px solid %(border)s;
-    padding: 5px 10px; }
+QFrame#banner { background: #352A05; border-bottom: 1px solid %(border)s; }
+QFrame#banner QLabel { color: %(warn)s; }
 QLabel#err { color: %(error)s; }
 QPushButton { background: %(btn2)s; color: %(fg)s; border: 1px solid %(btn2)s; border-radius: 2px;
     padding: 4px 12px; min-height: 16px; }
@@ -189,6 +195,95 @@ def text_width(fm, s):
         return fm.horizontalAdvance(s)
     except AttributeError:                   # Qt < 5.11
         return fm.width(s)
+
+
+# =============================================================================
+# Icons and symbols. Icons are painted, not typed: a symbol character shows only
+# when an installed font has its glyph (minimal Linux installs draw a box instead).
+# =============================================================================
+SYMBOLS = {"ellipsis": ("…", "..."), "dash": ("—", "-"),     # name -> (character,
+           "arrow": ("→", "->"), "lrarrow": ("↔", "<->")}     #          ASCII fallback)
+_sym_ok = {}
+
+
+def sym(name):
+    """The typographic character, if both the application font and the monospace
+    font have it, else its ASCII fallback. Call after the QApplication exists."""
+    ch, ascii_ = SYMBOLS[name]
+    if name not in _sym_ok:
+        _sym_ok[name] = all(QtGui.QFontMetrics(f).inFontUcs4(ord(ch))
+                            for f in (QtWidgets.QApplication.font(), mono_font()))
+    return ch if _sym_ok[name] else ascii_
+
+
+def paint_icon(p, kind, s, color):
+    """Draw icon kind in the square (0, 0, s, s)."""
+    col = QtGui.QColor(color)
+    P = QtCore.QPointF
+    stroke = QtGui.QPen(col, max(1.2, s * 0.1), Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin)
+    if kind in ("run", "back"):              # triangle, corners rounded by the pen
+        x0, x1 = (0.27, 0.80) if kind == "run" else (0.73, 0.20)
+        p.setPen(QtGui.QPen(col, s * 0.08, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+        p.setBrush(col)
+        p.drawPolygon(QtGui.QPolygonF([P(x0 * s, 0.2 * s), P(x1 * s, 0.5 * s), P(x0 * s, 0.8 * s)]))
+    elif kind in ("zoom_in", "zoom_out"):
+        p.setPen(stroke)
+        p.drawLine(P(0.22 * s, 0.5 * s), P(0.78 * s, 0.5 * s))
+        if kind == "zoom_in":
+            p.drawLine(P(0.5 * s, 0.22 * s), P(0.5 * s, 0.78 * s))
+    elif kind == "reload":                   # clockwise arc, arrowhead at the upper right
+        r, end = 0.29 * s, 40.0
+        box = QtCore.QRectF(0.5 * s - r, 0.5 * s - r, 2 * r, 2 * r)
+        path = QtGui.QPainterPath()
+        path.arcMoveTo(box, end + 285.0)
+        path.arcTo(box, end + 285.0, -285.0)
+        p.setPen(stroke)
+        p.setBrush(Qt.NoBrush)
+        p.drawPath(path)
+        e, a = path.currentPosition(), 0.2 * s
+        sn, cs = math.sin(math.radians(end)), math.cos(math.radians(end))
+        u, n = P(sn, cs), P(cs, -sn)         # direction of travel, outward normal
+        p.setPen(Qt.NoPen)
+        p.setBrush(col)
+        p.drawPolygon(QtGui.QPolygonF([e + u * a, e + n * a, e - n * a]))
+    elif kind == "warning":                  # filled triangle, the "!" cut out of it
+        p.setPen(QtGui.QPen(col, s * 0.1, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+        p.setBrush(col)
+        p.drawPolygon(QtGui.QPolygonF([P(0.5 * s, 0.1 * s), P(0.93 * s, 0.86 * s), P(0.07 * s, 0.86 * s)]))
+        p.setCompositionMode(QtGui.QPainter.CompositionMode_Clear)
+        p.setPen(QtGui.QPen(col, s * 0.11, Qt.SolidLine, Qt.RoundCap))
+        p.drawLine(P(0.5 * s, 0.38 * s), P(0.5 * s, 0.58 * s))
+        p.setPen(Qt.NoPen)
+        p.drawEllipse(P(0.5 * s, 0.72 * s), s * 0.06, s * 0.06)
+
+
+def icon_pixmap(kind, size, color, dpr=1.0):
+    pm = QtGui.QPixmap(int(round(size * dpr)), int(round(size * dpr)))
+    pm.setDevicePixelRatio(dpr)
+    pm.fill(Qt.transparent)
+    p = QtGui.QPainter(pm)
+    p.setRenderHint(QtGui.QPainter.Antialiasing)
+    paint_icon(p, kind, float(size), color)
+    p.end()
+    return pm
+
+
+def make_icon(kind, size, color=None):
+    """QIcon of a painted symbol, size x size, with a muted Disabled mode and
+    pixmaps for every screen scale so it stays sharp on high-DPI screens."""
+    icon = QtGui.QIcon()
+    ratios = {1.0, 2.0} | {sc.devicePixelRatio() for sc in QtWidgets.QApplication.screens()}
+    for mode, col in ((QtGui.QIcon.Normal, color or C["fg"]), (QtGui.QIcon.Disabled, C["dim"])):
+        for dpr in sorted(ratios):
+            icon.addPixmap(icon_pixmap(kind, size, col, dpr), mode)
+    return icon
+
+
+def set_icon(b, kind, color=None):
+    """Give button b the painted icon kind, as tall as a line of its text."""
+    s = b.fontMetrics().height()
+    b.setIcon(make_icon(kind, s, color))
+    b.setIconSize(QtCore.QSize(s, s))
 
 
 # =============================================================================
@@ -848,8 +943,10 @@ def arrow_points(pts, size=8.0, half=3.5):
 # Graph items
 # =============================================================================
 class EdgeItem(QtWidgets.QGraphicsItem):
-    def __init__(self, pts, color, dash=None, arrow=True):
+    def __init__(self, pts, cls):
         super().__init__()
+        self.base_width, self.dash, arrow = EDGE_STYLE[cls]
+        self.base = EDGE_COLOR[cls]
         self.path = QtGui.QPainterPath(QtCore.QPointF(*pts[0]))
         self.path.cubicTo(QtCore.QPointF(*pts[1]), QtCore.QPointF(*pts[2]), QtCore.QPointF(*pts[3]))
         ap = arrow_points(pts) if arrow else None
@@ -858,11 +955,11 @@ class EdgeItem(QtWidgets.QGraphicsItem):
         if self.arrow is not None:
             r = r.united(self.arrow.boundingRect())
         self._rect = r.adjusted(-4, -4, 4, 4)
-        self.dash = dash
-        self.set_style(color)
+        self.set_style(self.base)
 
-    def set_style(self, color, width=1.2, z=0.0):
-        self.color, self.width = QtGui.QColor(color), width
+    def set_style(self, color, width=None, z=0.0):
+        self.color = QtGui.QColor(color)
+        self.width = self.base_width if width is None else width
         self.setZValue(z)
         self.update()
 
@@ -1003,10 +1100,12 @@ def hint(text):
     return lb
 
 
-def button(text, slot=None, name=None, tip=None):
+def button(text, slot=None, name=None, tip=None, icon=None):
     b = QtWidgets.QPushButton(text)
     if name:
         b.setObjectName(name)
+    if icon:
+        set_icon(b, icon, C["fg_hi"] if name == "accent" else C["fg"])
     if slot:
         b.clicked.connect(slot)
     if tip:
@@ -1015,9 +1114,14 @@ def button(text, slot=None, name=None, tip=None):
     return b
 
 
-def tool(text, slot=None, tip=None):
+def tool(text, slot=None, tip=None, icon=None):
+    """Tool button; with an icon and no text it shows only the icon."""
     b = QtWidgets.QToolButton()
     b.setText(text)
+    if icon:
+        set_icon(b, icon)
+        if text:
+            b.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
     if slot:
         b.clicked.connect(slot)
     if tip:
@@ -1080,9 +1184,18 @@ class PinsPage(QtWidgets.QWidget):
         lv = QtWidgets.QVBoxLayout(left)
         lv.setContentsMargins(0, 0, 0, 0)
         lv.setSpacing(0)
-        self.banner = QtWidgets.QLabel()
+        self.banner = QtWidgets.QFrame()
         self.banner.setObjectName("banner")
-        self.banner.setWordWrap(True)
+        bl = QtWidgets.QHBoxLayout(self.banner)
+        bl.setContentsMargins(10, 5, 10, 5)
+        bl.setSpacing(6)
+        self.banner_text = QtWidgets.QLabel()
+        self.banner_text.setWordWrap(True)
+        s = self.banner_text.fontMetrics().height()
+        warn_icon = QtWidgets.QLabel()
+        warn_icon.setPixmap(make_icon("warning", s, C["warn"]).pixmap(s, s))
+        bl.addWidget(warn_icon, 0, Qt.AlignTop)
+        bl.addWidget(self.banner_text, 1)
         self.banner.hide()
         lv.addWidget(self.banner)
         tb = QtWidgets.QWidget()
@@ -1261,8 +1374,8 @@ class PinsPage(QtWidgets.QWidget):
         t.blockSignals(False)
         self.apply_filter()
         if m.warns:
-            self.banner.setText(f"⚠  {len(m.warns)} netlist warning(s): " + m.warns[0]
-                                + ("   (hover for all)" if len(m.warns) > 1 else ""))
+            self.banner_text.setText(f"{len(m.warns)} netlist warning(s): " + m.warns[0]
+                                     + ("   (hover for all)" if len(m.warns) > 1 else ""))
             self.banner.setToolTip("\n".join(m.warns))
             self.banner.show()
         else:
@@ -1525,7 +1638,7 @@ class GraphPage(QtWidgets.QWidget):
         self.root_cb.activated.connect(lambda i: self.set_root(self.root_cb.itemText(i)))
         self.root_cb.lineEdit().returnPressed.connect(lambda: self.set_root(self.root_cb.currentText()))
         th.addWidget(self.root_cb)
-        self.back_btn = tool("◀ Back", self.go_back, "Back to the previous root net")
+        self.back_btn = tool("Back", self.go_back, "Back to the previous root net", icon="back")
         th.addWidget(self.back_btn)
         th.addSpacing(10)
         th.addWidget(QtWidgets.QLabel("Depth"))
@@ -1561,9 +1674,9 @@ class GraphPage(QtWidgets.QWidget):
         th.addWidget(self.info)
         th.addSpacing(6)
         th.addWidget(tool("Fit", self.fit, "Fit the graph in the view (F)"))
-        th.addWidget(tool("−", lambda: self.view.zoom_by(0.8), "Zoom out (-)"))
-        th.addWidget(tool("+", lambda: self.view.zoom_by(1.25), "Zoom in (+)"))
-        th.addWidget(tool("Export…", self.export, "Save the graph as PNG or SVG"))
+        th.addWidget(tool("", lambda: self.view.zoom_by(0.8), "Zoom out (-)", icon="zoom_out"))
+        th.addWidget(tool("", lambda: self.view.zoom_by(1.25), "Zoom in (+)", icon="zoom_in"))
+        th.addWidget(tool("Export" + sym("ellipsis"), self.export, "Save the graph as PNG or SVG"))
         th.addWidget(tool("Export traces", lambda: self.win.export_traces(),
                           "Write a text trace of every output's cone to <output folder>/net_traces/"))
         lay.addWidget(tb)
@@ -1597,19 +1710,8 @@ class GraphPage(QtWidgets.QWidget):
         legend.setObjectName("legend")
         lh = QtWidgets.QHBoxLayout(legend)
         lh.setContentsMargins(12, 4, 12, 4)
-        chips = []
-        for k, lbl in (("output", "Output"), ("internal", "Internal"), ("storage", "Storage (loop)"),
-                       ("input", "Input"), ("clock", "Clock"), ("async", "Async"),
-                       ("held", "Held"), ("undriven", "Undriven")):
-            chips.append(f"<span style='color:{KIND_COLOR[k]}'>■</span> {lbl}")
-        chips += [f"<span style='color:{EDGE_COLOR['cycle']}'>┄▶</span> feedback",
-                  f"<span style='color:{EDGE_COLOR['coup']}'>┈</span> channel link",
-                  f"<span style='color:{EDGE_COLOR['fanin']}'>━</span> fan-in of selection",
-                  f"<span style='color:{EDGE_COLOR['fanout']}'>━</span> path to output",
-                  "<span style='color:%s'>dashed box</span> = depth limit" % C["muted"]]
-        lg = QtWidgets.QLabel("&nbsp;&nbsp;&nbsp;".join(chips))
-        lg.setObjectName("hint")
-        lh.addWidget(lg)
+        lh.setSpacing(0)
+        self._legend(lh)
         lh.addStretch(1)
         lay.addWidget(legend)
         for key, fn in (("F", self.fit), ("Escape", lambda: self.select(None))):
@@ -1617,6 +1719,57 @@ class GraphPage(QtWidgets.QWidget):
             sc.setContext(Qt.WidgetShortcut)
             sc.activated.connect(fn)
         self._placeholder("Open a netlist to see its nets.")
+
+    def _legend(self, lay):
+        """Legend row: a painted square per net kind and a line sample per edge class.
+        EdgeItem draws the samples, so they match the edges of the graph."""
+        def text(t):
+            lb = QtWidgets.QLabel(t)
+            lb.setObjectName("hint")
+            lb.ensurePolished()
+            return lb
+
+        h = text("").fontMetrics().height()
+        dpr = self.devicePixelRatioF()
+
+        def add(w, draw, label):
+            pm = QtGui.QPixmap(int(round(w * dpr)), int(round(h * dpr)))
+            pm.setDevicePixelRatio(dpr)
+            pm.fill(Qt.transparent)
+            p = QtGui.QPainter(pm)
+            p.setRenderHint(QtGui.QPainter.Antialiasing)
+            draw(p, w)
+            p.end()
+            pic = QtWidgets.QLabel()
+            pic.setPixmap(pm)
+            if lay.count():
+                lay.addSpacing(10)
+            lay.addWidget(pic)
+            lay.addSpacing(4)
+            lay.addWidget(text(label))
+
+        def chip(color):
+            def draw(p, w):
+                p.setPen(Qt.NoPen)
+                p.setBrush(QtGui.QColor(color))
+                p.drawRoundedRect(QtCore.QRectF(0, (h - w) / 2.0, w, w), 1.5, 1.5)
+            return draw
+
+        def line(cls):
+            def draw(p, w):
+                y = h / 2.0
+                EdgeItem([(1, y), (w / 3.0, y), (2 * w / 3.0, y), (w - 1, y)], cls).paint(p, None)
+            return draw
+
+        for k, lbl in (("output", "Output"), ("internal", "Internal"), ("storage", "Storage (loop)"),
+                       ("input", "Input"), ("clock", "Clock"), ("async", "Async"),
+                       ("held", "Held"), ("undriven", "Undriven")):
+            add(max(6, round(h * 0.55)), chip(KIND_COLOR[k]), lbl)
+        for cls, lbl in (("cycle", "feedback"), ("coup", "channel link"),
+                         ("fanin", "fan-in of selection"), ("fanout", "path to output")):
+            add(round(h * 2.2), line(cls), lbl)
+        lay.addSpacing(10)
+        lay.addWidget(text("<span style='color:%s'>dashed box</span> = depth limit" % C["muted"]))
 
     # ---- roots ---------------------------------------------------------------
     def model_changed(self):
@@ -1732,7 +1885,7 @@ class GraphPage(QtWidgets.QWidget):
                     cyc[n] = k
         G["cycle"] = cyc
         fm = QtGui.QFontMetricsF(self.gfont)
-        labels = {n: n + (" …" if i["truncated"] else "") for n, i in nodes.items()}
+        labels = {n: n + (" " + sym("ellipsis") if i["truncated"] else "") for n, i in nodes.items()}
         widths = {n: text_width(fm, labels[n]) + 22 for n in nodes}
         L = layout_graph(G, widths, H=max(24.0, fm.height() + 10))
         self.G, self.L = G, L
@@ -1742,14 +1895,11 @@ class GraphPage(QtWidgets.QWidget):
         for n, i in nodes.items():
             for p in i["preds"]:
                 is_cyc = p in cyc and cyc.get(n) == cyc[p]
-                e = EdgeItem(edge_points(L, p, n), EDGE_COLOR["cycle"] if is_cyc else EDGE_COLOR["base"],
-                             dash=[5, 3] if is_cyc else None)
-                e.base = EDGE_COLOR["cycle"] if is_cyc else EDGE_COLOR["base"]
+                e = EdgeItem(edge_points(L, p, n), "cycle" if is_cyc else "base")
                 self.scene.addItem(e)
                 self.edges.append((e, p, n))
         for a, b in G["coupling"]:
-            e = EdgeItem(coupling_points(L, a, b), EDGE_COLOR["coup"], dash=[1.5, 2.5], arrow=False)
-            e.base = EDGE_COLOR["coup"]
+            e = EdgeItem(coupling_points(L, a, b), "coup")
             self.scene.addItem(e)
             self.coups.append((e, a, b))
         H = L["h"]
@@ -1832,13 +1982,13 @@ class GraphPage(QtWidgets.QWidget):
         upn, downn = up | {n}, down | {n}
         for e, p, q in self.edges:
             if q in upn and p in up:
-                e.set_style(EDGE_COLOR["fanin"], 2.0, 1.0)
+                e.set_style(EDGE_COLOR["fanin"], EDGE_STYLE["fanin"][0], 1.0)
             elif p in downn and q in down:
-                e.set_style(EDGE_COLOR["fanout"], 2.0, 1.0)
+                e.set_style(EDGE_COLOR["fanout"], EDGE_STYLE["fanout"][0], 1.0)
             else:
                 e.set_style(EDGE_COLOR["dim"])
         for e, a, b in self.coups:
-            e.set_style(e.base if n in (a, b) else EDGE_COLOR["dim"], 1.4 if n in (a, b) else 1.2)
+            e.set_style(e.base if n in (a, b) else EDGE_COLOR["dim"], 1.4 if n in (a, b) else None)
         self.details.setHtml(self._node_html(n, up, down))
 
     def find_next(self):
@@ -1926,7 +2076,7 @@ class GraphPage(QtWidgets.QWidget):
             if "edge" in a:
                 bits.append(f"edge {a['edge']}")
             h += f"<p class='mut'>Pin settings: {html.escape(', '.join(bits))}</p>"
-        h += f"<p><a href='t:{len(self.links)}'>▶ Trace the graph from this net</a></p>"
+        h += f"<p><a href='t:{len(self.links)}'>» Trace the graph from this net</a></p>"
         self.links.append(n)
         c = m.net2ccb.get(n) if n not in m.input_set else None
         if c is not None:
@@ -1939,7 +2089,7 @@ class GraphPage(QtWidgets.QWidget):
                 col = SYN["blue"] if t == "p" else SYN["green"]
                 rows.append(f"<tr><td style='color:{col}; padding-right:8px'>{'PMOS' if t == 'p' else 'NMOS'}</td>"
                             f"<td class='mono' style='padding-right:8px'>g={html.escape(g)}</td>"
-                            f"<td class='mono mut'>{html.escape(d_)} ↔ {html.escape(s_)}</td></tr>")
+                            f"<td class='mono mut'>{html.escape(d_)} {html.escape(sym('lrarrow'))} {html.escape(s_)}</td></tr>")
             h += "<table cellspacing='0' cellpadding='1'>" + "".join(rows) + "</table>"
             if len(c.trans) > 40:
                 h += f"<p class='mut'>and {len(c.trans) - 40} more</p>"
@@ -2275,8 +2425,9 @@ class MainWindow(QtWidgets.QMainWindow):
         bh = QtWidgets.QHBoxLayout(bar)
         bh.setContentsMargins(10, 7, 10, 7)
         bh.setSpacing(8)
-        bh.addWidget(button("Open netlist…", self.open_dialog, tip="Open a CDL / SPICE / Spectre netlist (Ctrl+O)"))
-        self.reload_btn = tool("⟳", self.reload, "Reload the netlist from disk, keep your settings (F5)")
+        bh.addWidget(button("Open netlist" + sym("ellipsis"), self.open_dialog, tip="Open a CDL / SPICE / Spectre netlist (Ctrl+O)"))
+        self.reload_btn = tool("", self.reload, "Reload the netlist from disk, keep your settings (F5)",
+                               icon="reload")
         bh.addWidget(self.reload_btn)
         self.path_lb = QtWidgets.QLabel("No netlist open")
         self.path_lb.setObjectName("path")
@@ -2294,9 +2445,9 @@ class MainWindow(QtWidgets.QMainWindow):
         self.out_ed = QtWidgets.QLineEdit()
         self.out_ed.setMinimumWidth(220)
         bh.addWidget(self.out_ed)
-        bh.addWidget(tool("…", self.browse_out, "Choose the output folder"))
+        bh.addWidget(tool(sym("ellipsis"), self.browse_out, "Choose the output folder"))
         bh.addSpacing(6)
-        self.run_btn = button("▶  Run analysis", self.run, name="accent", tip="Run cdl2arcs (Ctrl+R)")
+        self.run_btn = button("Run analysis", self.run, name="accent", tip="Run cdl2arcs (Ctrl+R)", icon="run")
         bh.addWidget(self.run_btn)
         self.stop_btn = button("Stop", self.stop)
         self.stop_btn.setEnabled(False)
@@ -2446,7 +2597,7 @@ class MainWindow(QtWidgets.QMainWindow):
             self.per_top[self.settings.top.upper()] = self.settings
         self.settings = self.per_top.get(top.upper()) or Settings(top, self.opts)
         self.top_cb.setCurrentText(top)
-        self.setWindowTitle(f"cdl2arcs — {top} — {os.path.basename(self.design.path)}")
+        self.setWindowTitle(f"cdl2arcs {sym('dash')} {top} {sym('dash')} {os.path.basename(self.design.path)}")
         try:
             self.rebuild()
         except SettingsError as e:
@@ -2557,8 +2708,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.proc.closeWriteChannel()
         self.set_bar_state(running=True)
         self.st_right.setStyleSheet("")
-        self.st_right.setText(f"Running cdl2arcs on {m.top}…")
-        self.run_info.setText("running…")
+        self.st_right.setText(f"Running cdl2arcs on {m.top}{sym('ellipsis')}")
+        self.run_info.setText("running" + sym("ellipsis"))
         self.update_enabled()
         self.tabs.setCurrentIndex(2)
 
@@ -2597,10 +2748,10 @@ class MainWindow(QtWidgets.QMainWindow):
             if tr:
                 self.report.appendPlainText(f"wrote net traces for {len(tr[1])} output(s) -> {tr[0]}")
             self.report.appendPlainText(f"\nfinished in {secs:.1f} s")
-            self.st_right.setText(f"Analysis done in {secs:.1f} s — results in {self.run_out}")
+            self.st_right.setText(f"Analysis done in {secs:.1f} s {sym('dash')} results in {self.run_out}")
             self.run_info.setText(f"last run: {secs:.1f} s, {self.run_out}")
         else:
-            self.st_right.setText("Analysis failed — see the Report tab"
+            self.st_right.setText(f"Analysis failed {sym('dash')} see the Report tab"
                                   if code is not None else "Analysis stopped")
             self.run_info.setText("failed" if code is not None else "stopped")
             QtCore.QTimer.singleShot(8000, lambda: self.set_bar_state())
@@ -2743,7 +2894,8 @@ class MainWindow(QtWidgets.QMainWindow):
                     rows.append(("clock", f"{e(c['pin'])} ({e('/'.join(c.get('edges', [])))})"))
                 for p, a in S.get("async", {}).items():
                     kind = {"0": "clear", "1": "preset"}.get(str(a.get("forces")), "?")
-                    rows.append(("async", f"{e(p)} active-{'high' if a.get('active') else 'low'} → {kind}"))
+                    rows.append(("async", f"{e(p)} active-{'high' if a.get('active') else 'low'} "
+                                         f"{e(sym('arrow'))} {kind}"))
             else:
                 rows.append(("function", f"{e(out)} = {e(r['function'])}" if r.get("function")
                              else f"<span style='color:{C['warn']}'>no function ({r.get('x_states', 0)} X states)</span>"))
