@@ -3,7 +3,12 @@
 Same tool as the scripts one folder up, but a run uses several CPU cores.
 The folder is self-contained: `cdl2arcs_gui.py` here imports the
 `cdl2arcs.py` next to it. Results (`.arcs.json`, `.inst`, `.skeleton.lib`,
-net traces) are identical to a one-core run.
+net traces) are identical to a one-core run (`-j 1`).
+
+The `.inst` writer in this copy is newer than the one in the scripts one
+folder up: it also writes `add_flop` / `add_latch` lines, uses plain state
+variable names such as `IQ_Q_0`, and writes square-bracket pin names in
+braces. The other output files are the same.
 
 ```bash
 python multicore/cdl2arcs.py cell.cdl -c cfg.json -o out -j 8

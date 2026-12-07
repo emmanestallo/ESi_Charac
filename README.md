@@ -154,7 +154,7 @@ Written to the output folder:
 | `report.txt` | Human-readable summary per output: function, clocks, async pins, arcs, constraints, warnings and notes. Read this first. |
 | `<cell>.arcs.json` | Everything in machine-readable form: pins, per-output function, arcs, constraints, leakage states. |
 | `<cell>.skeleton.lib` | Liberty skeleton: `pin` groups with `function`, `ff` / `latch` groups, `three_state`, and `timing()` groups with `related_pin`, `timing_type`, `timing_sense`, `when`. No delay tables. |
-| `<cell>.inst` | SiliconSmart instance-file draft: pin list, `add_function` for combinational outputs, and the arc list as comments. |
+| `<cell>.inst` | SiliconSmart instance-file draft: pin list, `add_function` for combinational outputs, `add_flop` / `add_latch` lines for flip-flops and latches, and the arc list as comments. |
 
 If the config uses `"values"` on any pin (several modes), each mode gets its own
 folder `mode_<label>/`, and `<cell>.modes.txt` in the output folder compares
@@ -195,6 +195,9 @@ OUTPUT Q   [SEQUENTIAL: flop]
   `IQN_<output>`. When two outputs come from the same flip-flop (Q and QN),
   there is one `ff` group and the second output uses it, for example
   `QN: function : "IQN_Q"`.
+- In the `.inst` the state variables are plain identifiers, for example
+  `IQ_Q_0` for output `Q<0>` or `Q[0]`. Pin names with square brackets are
+  written in braces there, for example `add_pin {D[0]} default -input`.
 - For combinational outputs the report shows the function and, per input, when
   the arc is positive or negative unate:
 

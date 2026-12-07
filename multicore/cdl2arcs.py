@@ -2131,11 +2131,119 @@ def run(args, cfg, outdir, jobs=1):
 # 7. Emitters
 # =============================================================================
 # SiliconSmart: command names follow the .inst convention (pinlist / add_pin /
-# add_function). Syntax varies between releases: diff against a .inst that
-# `import` generated for one of your cells and adjust these templates.
+# add_fixed_value / add_flop / add_latch / add_function). Syntax varies between
+# releases: diff against a .inst that `import` generated for one of your cells
+# and adjust these templates. The forms below follow such a reference file:
+#   add_pin clk vdd_lvl -clock
+#   add_fixed_value ddr_en 1
+#   add_latch Qoe Qoen !clk oe                 <Q> <QN> <enable> <data_in>
+#   add_flop  Qf Qfn !clk dout_f               <Q> <QN> <clock> <next_state>
+#   add_function PAD {(!clk&Qf)|(clk&Qr)} -hi_z {!(Qoe)}
+# "!clk" = falling-edge flop / latch transparent while clk = 0. Expressions
+# that are not a single (optionally inverted) name are wrapped in braces.
 INST_PINLIST = "pinlist {{{pins}}}"
 INST_ADD_PIN = "add_pin {pin} default -{dir}"
-INST_ADD_FUNC = 'add_function {pin} "{func}"'
+INST_ADD_PIN_CLOCK = "add_pin {pin} default -clock"
+INST_FIXED_VALUE = "add_fixed_value {pin} {value}"
+INST_ADD_FUNC = "add_function {pin} {func}"
+INST_HI_Z = " -hi_z {cond}"
+INST_ADD_FLOP = "add_flop {q} {qn} {clock} {data}"
+INST_ADD_LATCH = "add_latch {q} {qn} {enable} {data}"
+# Clear / preset: a reference line from a user confirms the preset form
+#   add_flop IQ IQN CLK D -preset {!SB}
+#   add_function Q IQ
+# -clear and the clear_preset_var options are NOT confirmed yet. Check them
+# against an import-generated .inst of a flop with a clear before relying on them.
+INST_CLEAR = " -clear {expr}"
+INST_PRESET = " -preset {expr}"
+INST_CLEAR_PRESET_VAR = " -{var} {value}"
+
+_TCL_BARE = re.compile(r"!?[A-Za-z_][A-Za-z0-9_]*\Z")
+# characters that make a name more than one plain Tcl word
+_TCL_SPECIAL = re.compile(r'[\[\]$\\;"{}\s]')
+
+
+def tcl_word(name):
+    """Pin name as a single Tcl word: unchanged unless it holds a Tcl-special
+    character or starts with '#', then wrapped in braces (D[0] -> {D[0]}).
+    Names that braces cannot hold (unbalanced braces, a trailing backslash)
+    get every special character backslash-escaped instead."""
+    if not _TCL_SPECIAL.search(name) and not name.startswith("#"):
+        return name
+    depth, ok = 0, not re.search(r"(?<!\\)(\\\\)*\\\Z", name)
+    for ch in re.sub(r"\\.", "", name):
+        depth += {"{": 1, "}": -1}.get(ch, 0)
+        ok = ok and depth >= 0
+    if ok and depth == 0:
+        return "{" + name + "}"
+    return re.sub(r'([\[\]$\\;"{}\s#])', r"\\\1", name)
+
+
+def inst_state_names(pinorder, results):
+    """.inst names of the state variables: {owner output: (q, qn)}.
+    IQ_<out> / IQN_<out> with every run of characters outside [A-Za-z0-9_]
+    turned into one '_' (Q<0> and Q[0] -> IQ_Q_0), so they are plain Tcl
+    words. Unique in the file and never equal to a pin name: on a collision
+    both get the first free suffix _2, _3, ... (outputs in report order)."""
+    used, names = set(pinorder), {}
+    for out, r in results.items():
+        S = r.get("seq")
+        if not S or S.get("shared_with") or (S["ff"] is None and S["latch"] is None):
+            continue
+        q0, qn0 = (re.sub(r"[^A-Za-z0-9_]+", "_", f"{p}_{out}").rstrip("_")
+                   for p in ("IQ", "IQN"))
+        q, qn, k = q0, qn0, 1
+        while q in used or qn in used:
+            k += 1
+            q, qn = f"{q0}_{k}", f"{qn0}_{k}"
+        used.update((q, qn))
+        names[out] = (q, qn)
+    return names
+
+
+def tcl_expr(e):
+    """Boolean expression as a .inst argument: spaces removed, braces unless it
+    is a single (optionally inverted) plain name. Braces also keep bus names
+    such as D[3] from being read as Tcl command substitution."""
+    e = re.sub(r"\s+", "", str(e))
+    return e if _TCL_BARE.match(e) else "{" + e + "}"
+
+
+def _inst_iq(expr, name):
+    """expression with the state bit IQ renamed to its .inst name"""
+    return re.sub(r"\bIQ\b", lambda m: name, expr)
+
+
+def _inst_state_line(S, q, qn):
+    """add_flop / add_latch line for the state element (.inst names q, qn), or
+    None when the group lacks the clock/enable or data (e.g. a set/reset latch)."""
+    if S["ff"]:
+        g = S["ff"]
+        if "clocked_on" not in g or "next_state" not in g:
+            return None
+        line = INST_ADD_FLOP.format(q=q, qn=qn, clock=tcl_expr(g["clocked_on"]),
+                                    data=tcl_expr(_inst_iq(g["next_state"], q)))
+    else:
+        g = S["latch"]
+        if not g or "enable" not in g or "data_in" not in g:
+            return None
+        line = INST_ADD_LATCH.format(q=q, qn=qn, enable=tcl_expr(g["enable"]),
+                                     data=tcl_expr(_inst_iq(g["data_in"], q)))
+    if g.get("clear"):
+        line += INST_CLEAR.format(expr=tcl_expr(_inst_iq(g["clear"], q)))
+    if g.get("preset"):
+        line += INST_PRESET.format(expr=tcl_expr(_inst_iq(g["preset"], q)))
+    for var in ("clear_preset_var1", "clear_preset_var2"):
+        if var in g:
+            line += INST_CLEAR_PRESET_VAR.format(var=var, value=g[var])
+    return line
+
+
+def _inst_function_line(out, func, r):
+    line = INST_ADD_FUNC.format(pin=tcl_word(out), func=tcl_expr(func))
+    if r.get("three_state"):
+        line += INST_HI_Z.format(cond=tcl_expr(r["three_state"]))
+    return line
 
 
 def iqname(expr, out):
@@ -2146,6 +2254,13 @@ def lib_function(out, S):
     """output function with IQ renamed to the Liberty state variable it uses
     (IQ_<out>, or IQ_/IQN_<owner> when it shares another output's flop)"""
     return re.sub(r"\bIQ\b", S.get("iq", "IQ_" + out), S["function"])
+
+
+def _inst_seq_function(out, S, names):
+    """output function with IQ renamed to the .inst state variable it uses:
+    the owner's q, or its qn when the output is the inverted bit (S["iq"])"""
+    q, qn = names[S.get("shared_with", out)]
+    return _inst_iq(S["function"], qn if S.get("iq", "").startswith("IQN_") else q)
 
 
 def _seq_group_lines(out, S, indent=""):
@@ -2175,38 +2290,52 @@ def emit_siliconsmart_inst(cell, pinorder, pins, results, leak):
     w("")
     clk_pins = {c["pin"] for r in results.values() if r.get("seq") for c in r["seq"]["clocks"]}
     asy_pins = {p for r in results.values() if r.get("seq") for p in r["seq"]["async"]}
+    fixed = []
     for p in sig:
         a = pins[p]
-        line = INST_ADD_PIN.format(pin=p, dir=a["dir"])
+        if p in clk_pins and a["dir"] == "input":
+            line = INST_ADD_PIN_CLOCK.format(pin=tcl_word(p))
+        else:
+            line = INST_ADD_PIN.format(pin=tcl_word(p), dir=a["dir"])
         tag = []
-        if p in clk_pins:
-            tag.append("clock")
-        elif p in asy_pins:
+        if p in asy_pins:
             tag.append("async")
-        elif a.get("type") not in (None, "data"):
+        elif p not in clk_pins and a.get("type") not in (None, "data"):
             tag.append(a["type"])
         if "value" in a:
-            tag.append(f"tie={a['value']}")
+            if str(a["value"]) in ("0", "1"):
+                fixed.append(INST_FIXED_VALUE.format(pin=tcl_word(p), value=a["value"]))
+            else:
+                tag.append(f"tie={a['value']}")
         w(line + (f"    ;# {' '.join(tag)}" if tag else ""))
+    if fixed:
+        w("")
+        for ln in fixed:
+            w(ln)
     w("")
+    names = inst_state_names(pinorder, results)
     for out, r in results.items():
         S = r.get("seq")
         if S:
             if S.get("shared_with"):
                 w(f"# {out}: same {S['kind']} as {S['shared_with']}")
-                w('#   %s function : "%s"' % (out, lib_function(out, S)))
+                w(_inst_function_line(out, _inst_seq_function(out, S, names), r))
             elif S["ff"] or S["latch"]:
-                w(f"# {out}: {S['kind']} - state element in Liberty syntax; map to the tool's")
-                w("#   sequential definition (or let import recognise it with these pins tied):")
-                for ln in _seq_group_lines(out, S, "#   "):
-                    w(ln)
-                w('#   %s function : "%s"' % (out, lib_function(out, S)))
+                st = _inst_state_line(S, *names[out])
+                if st:
+                    w(f"# {out}: {S['kind']} (state {names[out][0]} = {S.get('state_node')})")
+                    w(st)
+                    w(_inst_function_line(out, _inst_seq_function(out, S, names), r))
+                else:
+                    w(f"# {out}: {S['kind']} without clock/enable or data - no add_flop/add_latch form;")
+                    w("#   state element in Liberty syntax:")
+                    for ln in _seq_group_lines(out, S, "#   "):
+                        w(ln)
+                    w('#   %s function : "%s"' % (out, lib_function(out, S)))
             else:
                 w(f"# {out}: {S['kind']} sequential (hidden state) - timing-only, no function")
         elif r["function"]:
-            w(INST_ADD_FUNC.format(pin=out, func=r["function"]))
-            if r.get("three_state"):
-                w(f'# {out}: three_state "{r["three_state"]}" (map to the tool\'s tristate syntax)')
+            w(_inst_function_line(out, r["function"], r))
         else:
             w(f"# {out}: no clean Boolean function ({r['x_states']} X states) - use explicit vectors")
             for h in r.get("tie_hints", []):
